@@ -1,0 +1,873 @@
+/* =============================================
+   뉴턴의 사과 피하기 - Retro Cartoon Flash Style
+   ============================================= */
+:root {
+    --flash-border: 4px solid #000000;
+    --flash-border-thin: 2px solid #000000;
+    --flash-border-thick: 4px solid #000000;
+    --flash-shadow: 5px 5px 0px #000000;
+    --flash-shadow-sm: 3px 3px 0px #000000;
+    --flash-shadow-md: 4px 4px 0px #000000;
+
+    /* Playful primary colors */
+    --color-bg-sky: #aeddf3;
+    --color-panel-yellow: #fff3c4;
+    --color-btn-orange: #ff9f43;
+    --color-btn-yellow: #feca57;
+    --color-btn-green: #1dd1a1;
+    --color-btn-red: #ff6b6b;
+    --color-btn-blue: #54a0ff;
+
+    /* Leaderboard rank colors */
+    --accent-gold: #f0a500;
+    --accent-blue: #0984e3;
+    --accent-green: #10ac84;
+    --text-muted: #888888;
+
+    --font-flash: 'Jua', sans-serif;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: var(--font-flash);
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+body {
+    background-color: #3b3b4f;
+    background-image: radial-gradient(#4d4d68 20%, transparent 20%),
+                      radial-gradient(#4d4d68 20%, transparent 20%);
+    background-size: 20px 20px;
+    background-position: 0 0, 10px 10px;
+    color: #000000;
+    height: 100vh;
+    width: 100vw;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+}
+
+/* Flash Game Player Wrapper */
+#flash-game-container {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 850px;
+    height: 630px;
+    background-color: #ffffff;
+    border: var(--flash-border);
+    border-radius: 16px;
+    box-shadow: 15px 15px 0px rgba(0,0,0,0.4);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+/* Flash Player Header Bar */
+.flash-header {
+    background-color: #e0e0e0;
+    border-bottom: var(--flash-border);
+    padding: 8px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.9rem;
+    font-weight: bold;
+    letter-spacing: 1px;
+    flex-shrink: 0;
+}
+
+.flash-logo {
+    color: #ff3f3f;
+    text-shadow: 1px 1px 0 #000;
+}
+
+.flash-title {
+    color: #333333;
+}
+
+/* Flash Player Footer Bar */
+.flash-footer {
+    background-color: #e0e0e0;
+    border-top: var(--flash-border);
+    padding: 6px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.78rem;
+    color: #444444;
+    flex-shrink: 0;
+}
+
+/* Flash Screen Body Area */
+.flash-body {
+    flex-grow: 1;
+    position: relative;
+    background-color: var(--color-bg-sky);
+    background-image:
+        radial-gradient(circle at 10% 20%, rgba(255,255,255,0.4) 0%, rgba(255,255,255,0.4) 30%, transparent 31%),
+        radial-gradient(circle at 80% 40%, rgba(255,255,255,0.3) 0%, rgba(255,255,255,0.3) 25%, transparent 26%);
+    overflow: hidden;   /* 게임 화면용 기본값 */
+}
+
+/* 로비·리더보드·튜토리얼 등 스크롤이 필요한 화면 */
+#lobby-screen,
+#leaderboard-screen,
+#tutorial-screen,
+#pause-screen,
+#gameover-screen {
+    overflow-y: auto;
+}
+
+/* Overlays / Screens */
+.screen {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 10;
+    opacity: 0;
+    pointer-events: none;
+    display: flex;
+    justify-content: flex-start;  /* 상단 기준 정렬 → 잘림 방지 */
+    align-items: center;
+    flex-direction: column;
+    padding: 8px 10px;
+    transition: opacity 0.15s ease;
+    box-sizing: border-box;
+}
+
+/* 게임 화면만 중앙 정렬 유지 */
+#game-screen {
+    justify-content: flex-start;
+    align-items: flex-start;
+    padding: 0;
+}
+
+.screen.active {
+    opacity: 1;
+    pointer-events: all;
+}
+
+/* Cartoon Panels */
+.cartoon-panel {
+    background-color: var(--color-panel-yellow);
+    border: var(--flash-border);
+    border-radius: 16px;
+    padding: 13px 20px;   /* 세로 패딩 축소 */
+    width: 100%;
+    max-width: 580px;
+    box-shadow: var(--flash-shadow);
+    text-align: center;
+    position: relative;
+    z-index: 12;
+    flex-shrink: 0;       /* 스크롤 컨테이너 안에서 찌그러지지 않도록 */
+}
+
+/* Logo Design */
+.game-logo {
+    margin-bottom: 8px;
+}
+
+.logo-apple-svg {
+    display: block;
+    margin: 0 auto 6px auto;
+    filter: drop-shadow(4px 4px 0px #000000);
+    animation: bounceEmoji 1s infinite alternate ease-in-out;
+}
+
+@keyframes bounceEmoji {
+    from { transform: translateY(0) scale(1); }
+    to   { transform: translateY(-8px) scale(1.08); }
+}
+
+h1 {
+    font-size: 2.1rem;
+    color: #ff3838;
+    text-shadow: 3px 3px 0px #ffffff, 5px 5px 0px #000000;
+    margin-bottom: 3px;
+    letter-spacing: -1px;
+    line-height: 1.1;
+}
+
+.svg-icon {
+    display: inline-flex;
+    width: 1.35em;
+    height: 1.35em;
+    align-items: center;
+    justify-content: center;
+    vertical-align: -0.22em;
+    margin-right: 0.28em;
+    flex: 0 0 auto;
+}
+
+.svg-icon svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.tagline {
+    font-size: 0.92rem;
+    color: #2c3e50;
+    margin-bottom: 7px;
+}
+
+/* Preview Area */
+.character-preview {
+    width: 180px;
+    height: 75px;       /* 100 → 75 압축 */
+    margin: 0 auto 8px auto;
+    border: var(--flash-border-thin);
+    border-radius: 10px;
+    background-color: #c9eafb;
+    overflow: hidden;
+}
+
+/* Keyboard Controls Box */
+.controls-card {
+    background-color: #ffffff;
+    border: var(--flash-border-thin);
+    border-radius: 10px;
+    padding: 6px 8px;     /* 10px 12px -> 6px 8px */
+    margin-bottom: 8px;   /* 12px -> 8px */
+    text-align: center;
+}
+
+.controls-card h3 {
+    font-size: 1rem;
+    margin-bottom: 6px;
+    color: #222222;
+}
+
+.keys-row {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.key-box {
+    background-color: #f1f2f6;
+    border: var(--flash-border-thin);
+    border-radius: 6px;
+    padding: 5px 10px;
+    font-size: 0.9rem;
+    font-weight: bold;
+    box-shadow: 2px 2px 0px #000;
+}
+
+.key-label {
+    display: block;
+    font-size: 0.72rem;
+    color: #666666;
+    margin-top: 2px;
+}
+
+/* Sound checkbox toggle */
+.audio-toggle-container {
+    margin-bottom: 8px;   /* 14px -> 8px */
+    font-size: 0.9rem;
+    font-weight: bold;
+}
+
+.audio-toggle-container input {
+    cursor: pointer;
+    width: 14px;
+    height: 14px;
+    vertical-align: middle;
+}
+
+/* Main Buttons */
+.btn {
+    border: var(--flash-border);
+    border-radius: 12px;
+    padding: 8px 16px;    /* 11px 22px -> 8px 16px */
+    font-size: 1.05rem;   /* 1.15rem -> 1.05rem */
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: var(--flash-shadow);
+    transition: transform 0.1s, box-shadow 0.1s;
+    outline: none;
+    font-family: var(--font-flash);
+}
+
+.btn:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: 6px 6px 0px #000;
+}
+
+.btn:active {
+    transform: translate(4px, 4px);
+    box-shadow: 1px 1px 0px #000;
+}
+
+.btn-start {
+    background-color: var(--color-btn-green);
+    color: #ffffff;
+}
+
+.btn-yellow {
+    background-color: var(--color-btn-yellow);
+    color: #000000;
+}
+
+.btn-red {
+    background-color: var(--color-btn-red);
+    color: #ffffff;
+}
+
+.btn-sm {
+    padding: 6px 12px;
+    font-size: 0.9rem;
+    border-radius: 8px;
+    box-shadow: var(--flash-shadow-sm);
+    font-family: var(--font-flash);
+}
+
+.btn-sm:active {
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0px #000;
+}
+
+.lobby-actions {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+/* Leaderboard */
+.leaderboard-panel {
+    max-width: 500px;
+}
+
+.leaderboard-panel h2 {
+    font-size: 1.9rem;
+    margin-bottom: 14px;
+    text-shadow: 2px 2px 0 #fff;
+}
+
+.scoreboard-container {
+    background-color: #ffffff;
+    border: var(--flash-border);
+    border-radius: 12px;
+    margin-bottom: 14px;
+    max-height: 200px;
+    overflow-y: auto;
+}
+
+#highscores-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+#highscores-table th, #highscores-table td {
+    padding: 8px 12px;
+    border-bottom: var(--flash-border-thin);
+    text-align: center;
+    font-size: 0.95rem;
+}
+
+#highscores-table th {
+    background-color: #e0e0e0;
+}
+
+.leaderboard-actions {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+}
+
+/* ===========================
+   IN-GAME HUD
+   =========================== */
+.flash-hud {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    right: 10px;
+    z-index: 15;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    pointer-events: none;
+    flex-wrap: nowrap;
+}
+
+.hud-block {
+    background-color: rgba(255, 255, 255, 0.95);
+    border: var(--flash-border-thin);
+    border-radius: 8px;
+    padding: 5px 10px;
+    font-size: 1rem;
+    font-weight: bold;
+    box-shadow: var(--flash-shadow-sm);
+    display: flex;
+    align-items: center;
+    pointer-events: auto;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.text-green  { color: #10ac84; }
+.text-orange { color: #ff9f43; }
+.text-blue   { color: #0984e3; }
+.text-red    { color: #e74c3c; }
+
+.hud-icon-svg {
+    margin-right: 5px;
+    display: inline-block;
+    vertical-align: middle;
+    filter: drop-shadow(1.5px 1.5px 0px #000);
+    flex-shrink: 0;
+}
+
+.hidden {
+    display: none !important;
+}
+
+.hearts-block {
+    color: #ff6b6b;
+}
+
+/* Gauge bars */
+.flash-gauge-track {
+    width: 80px;
+    height: 14px;
+    background-color: #e0e0e0;
+    border: var(--flash-border-thin);
+    border-radius: 8px;
+    margin-left: 5px;
+    overflow: hidden;
+    display: inline-block;
+    flex-shrink: 0;
+}
+
+.flash-gauge-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #1dd1a1, #00f5d4);
+    transition: width 0.25s ease;
+}
+
+.gauge-block {
+    display: flex;
+    align-items: center;
+}
+
+/* Stun alert badge */
+.hud-alert-badge {
+    background-color: var(--color-btn-red);
+    color: #ffffff;
+    border: var(--flash-border-thin);
+    border-radius: 8px;
+    padding: 5px 10px;
+    font-size: 1rem;
+    font-weight: bold;
+    box-shadow: var(--flash-shadow-sm);
+    animation: flashAlert 0.4s infinite alternate;
+    flex-shrink: 0;
+}
+
+@keyframes flashAlert {
+    from { opacity: 0.5; transform: scale(0.95); }
+    to   { opacity: 1;   transform: scale(1.05); }
+}
+
+/* Pause button pushed all the way right */
+#pause-btn {
+    margin-left: auto !important;
+    pointer-events: auto;
+    flex-shrink: 0;
+}
+
+/* Game Canvas container */
+.game-canvas-container {
+    position: relative;
+    border: var(--flash-border);
+    background-color: #ffffff;
+    width: 800px;
+    height: 520px;
+    overflow: hidden;
+    /* center horizontally inside flash-body if it's a bit narrow */
+    margin: 0 auto;
+}
+
+#game-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+/* Fever Overlay */
+.fever-overlay-effect {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    border: 8px solid var(--color-btn-yellow);
+    animation: feverBlink 0.5s infinite alternate;
+    z-index: 6;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: rgba(254, 202, 87, 0.07);
+}
+
+.fever-text {
+    font-size: 2.5rem;
+    color: #000000;
+    text-shadow:
+        2px 2px 0px var(--color-btn-yellow),
+        -2px -2px 0px var(--color-btn-yellow),
+        2px -2px 0px var(--color-btn-yellow),
+        -2px 2px 0px var(--color-btn-yellow);
+    animation: bounceFever 0.3s infinite alternate ease-in-out;
+}
+
+@keyframes feverBlink {
+    from { border-color: transparent; }
+    to   { border-color: var(--color-btn-yellow); }
+}
+
+@keyframes bounceFever {
+    from { transform: scale(0.95); }
+    to   { transform: scale(1.05); }
+}
+
+/* Dialog Panels (Pause & Game Over) */
+.dialog-panel {
+    max-width: 440px;
+}
+
+.dialog-panel h2 {
+    font-size: 2rem;
+    margin-bottom: 12px;
+    color: #ff3838;
+}
+
+.dialog-panel p {
+    font-size: 1rem;
+    margin-bottom: 16px;
+}
+
+.dialog-actions {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+}
+
+/* Game Over stats */
+.gameover-stats {
+    background-color: #ffffff;
+    border: var(--flash-border-thin);
+    border-radius: 10px;
+    padding: 12px;
+    margin-bottom: 16px;
+    text-align: left;
+}
+
+.gameover-stats p {
+    font-size: 1.05rem;
+    margin-bottom: 8px;
+}
+
+.gameover-stats p:last-child {
+    margin-bottom: 0;
+}
+
+/* Rank badge */
+.rank-badge {
+    display: inline-block;
+    background-color: var(--color-btn-yellow);
+    border: 2px solid #000;
+    border-radius: 6px;
+    padding: 2px 8px;
+    font-size: 0.9rem;
+    font-weight: bold;
+    box-shadow: 2px 2px 0 #000;
+}
+
+/* Highscore name input */
+.highscore-register {
+    background-color: #ffffff;
+    border: var(--flash-border-thin);
+    border-radius: 10px;
+    padding: 12px;
+    margin-bottom: 16px;
+    text-align: center;
+}
+
+.congrats-text {
+    font-size: 0.95rem;
+    color: #10ac84;
+    margin-bottom: 8px;
+    font-weight: bold;
+}
+
+.input-row {
+    display: flex;
+    gap: 8px;
+}
+
+.input-row input {
+    flex-grow: 1;
+    border: var(--flash-border-thin);
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 0.95rem;
+    outline: none;
+    font-family: var(--font-flash);
+}
+
+/* Mobile controls */
+.mobile-controls-container {
+    display: none;
+    position: absolute;
+    bottom: 14px;
+    left: 14px;
+    right: 14px;
+    z-index: 15;
+    justify-content: space-between;
+    pointer-events: none;
+}
+
+.mobile-btn {
+    background-color: rgba(255,255,255,0.9);
+    border: var(--flash-border-thin);
+    border-radius: 8px;
+    padding: 12px 18px;
+    font-size: 1rem;
+    font-weight: bold;
+    box-shadow: var(--flash-shadow-sm);
+    pointer-events: auto;
+    font-family: var(--font-flash);
+}
+
+.mobile-btn-dash {
+    background-color: var(--color-btn-blue);
+    color: #ffffff;
+    border: var(--flash-border-thin);
+    border-radius: 8px;
+    padding: 12px 18px;
+    font-size: 1rem;
+    font-weight: bold;
+    box-shadow: var(--flash-shadow-sm);
+    pointer-events: auto;
+    font-family: var(--font-flash);
+}
+
+.mobile-btn:active, .mobile-btn-dash:active {
+    transform: translate(2px, 2px);
+    box-shadow: none;
+}
+
+/* ===========================
+   TUTORIAL SCREEN
+   =========================== */
+.tutorial-panel {
+    max-width: 790px;
+    padding: 16px 20px;
+}
+
+.tutorial-desc {
+    font-size: 0.9rem;
+    color: #444;
+    text-align: center;
+    margin-bottom: 10px;
+}
+
+.tutorial-workspace {
+    display: flex;
+    gap: 14px;
+    align-items: stretch;
+    justify-content: space-between;
+}
+
+.tutorial-canvas-container {
+    position: relative;
+    border: var(--flash-border-thick);
+    background-color: #aeddf3;
+    border-radius: 12px;
+    overflow: hidden;
+    width: 460px;
+    height: 310px;
+    box-shadow: var(--flash-shadow-md);
+    flex-shrink: 0;
+}
+
+#tutorial-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.tutorial-hint-box {
+    position: absolute;
+    bottom: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    background-color: rgba(255,255,255,0.95);
+    border: var(--flash-border-thin);
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 0.78rem;
+    font-weight: bold;
+    color: #333;
+    pointer-events: none;
+    text-align: center;
+    width: 92%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.tutorial-controls {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+}
+
+.item-select-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 5px;
+}
+
+.t-item-btn {
+    background-color: #ffffff;
+    border: var(--flash-border-thin);
+    border-radius: 8px;
+    padding: 7px 6px;
+    font-size: 0.8rem;
+    font-weight: bold;
+    cursor: pointer;
+    text-align: center;
+    box-shadow: 2px 2px 0px #000000;
+    transition: transform 0.1s, box-shadow 0.1s;
+    font-family: var(--font-flash);
+}
+
+.t-item-btn:hover {
+    background-color: #f7f9fa;
+    transform: translate(-1px, -1px);
+    box-shadow: 3px 3px 0px #000;
+}
+
+.t-item-btn.active {
+    background-color: var(--color-btn-yellow);
+    transform: translate(1px, 1px);
+    box-shadow: 1px 1px 0px #000000;
+}
+
+.item-info-panel {
+    flex: 1;
+    padding: 10px 12px;
+    background-color: #f5f6fa !important;
+    min-height: 110px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    border-radius: 12px;
+}
+
+/* ===========================
+   POWERUP LEGEND in Lobby
+   =========================== */
+.powerup-legend {
+    background-color: #ffffff;
+    border: var(--flash-border-thin);
+    border-radius: 10px;
+    padding: 6px 10px;    /* 8px 12px -> 6px 10px */
+    margin-bottom: 8px;   /* 12px -> 8px */
+    text-align: left;
+}
+
+.powerup-legend h3 {
+    font-size: 0.9rem;
+    color: #333;
+    margin-bottom: 5px;
+    text-align: center;
+}
+
+.powerup-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.powerup-chip {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: #f1f2f6;
+    border: 1.5px solid #000;
+    border-radius: 20px;
+    padding: 3px 8px;
+    font-size: 0.78rem;
+    font-weight: bold;
+    box-shadow: 1px 1px 0 #000;
+}
+
+.powerup-chip.good  { background: #d4fcef; }
+.powerup-chip.bad   { background: #ffe4e4; }
+
+/* ===========================
+   DANGER PROGRESS BAR (replaces gravity gauge)
+   =========================== */
+.danger-bar-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #ff9f43, #ff6b6b);
+    transition: width 0.3s ease;
+}
+
+/* Pulse animation for danger bar when high */
+.danger-high .danger-bar-fill {
+    animation: dangerPulse 0.5s infinite alternate;
+}
+
+@keyframes dangerPulse {
+    from { filter: brightness(1); }
+    to   { filter: brightness(1.3); }
+}
+
+/* ===========================
+   RESPONSIVE / MOBILE
+   =========================== */
+@media (max-width: 860px) {
+    #flash-game-container {
+        width: 100vw;
+        height: 100vh;
+        border: none;
+        border-radius: 0;
+        box-shadow: none;
+    }
+    .game-canvas-container {
+        width: 100%;
+        height: calc(100vh - 84px);
+        border-left: none;
+        border-right: none;
+    }
+    .mobile-controls-container {
+        display: flex;
+    }
+    .flash-hud {
+        gap: 5px;
+    }
+    .hud-block {
+        padding: 4px 7px;
+        font-size: 0.85rem;
+    }
+    .flash-gauge-track {
+        width: 55px;
+    }
+}

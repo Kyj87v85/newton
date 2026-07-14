@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>뉴턴의 사과 피하기 - 추억의 플래시 게임</title>
+    <meta name="description" content="뉴턴이 되어 하늘에서 쏟아지는 사과를 피하며 생존 시간을 늘려보세요! 파워업을 모아 최고 기록에 도전하세요.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="flash-game-container">
+        <!-- Game Window Frame -->
+        <div class="flash-header">
+            <span class="flash-logo">⚡ FLASH PLAY</span>
+            <span class="flash-title">뉴턴의 사과 피하기 v2.0</span>
+        </div>
+
+        <div class="flash-body">
+            <!-- ============================
+                 LOBBY SCREEN
+                 ============================ -->
+            <div id="lobby-screen" class="screen active">
+                <div class="cartoon-panel main-panel">
+                    <div class="game-logo">
+                        <svg class="logo-apple-svg" viewBox="0 0 100 100" width="80" height="80">
+                            <!-- Stem -->
+                            <path d="M50 35 Q55 15 70 12" fill="none" stroke="#000000" stroke-width="4" stroke-linecap="round"/>
+                            <path d="M50 35 Q55 15 70 12" fill="none" stroke="#8d5b4c" stroke-width="2" stroke-linecap="round"/>
+                            <!-- Leaf -->
+                            <path d="M54 22 C64 15 75 25 72 32 C62 38 52 28 54 22 Z" fill="#2ecc71" stroke="#000000" stroke-width="2.5"/>
+                            <!-- Apple Body -->
+                            <path d="M50 35 C38 31 15 35 15 58 C15 78 35 88 50 82 C65 88 85 78 85 58 C85 35 62 31 50 35 Z" fill="#ff5e62" stroke="#000000" stroke-width="4"/>
+                            <!-- X 표시 - 위험한 사과 -->
+                            <line x1="37" y1="52" x2="63" y2="70" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/>
+                            <line x1="63" y1="52" x2="37" y2="70" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/>
+                        </svg>
+                        <h1><span class="svg-icon apple-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M16 10c-4-2-10 .5-10 7.5C6 24 11.5 29 16 26.5 20.5 29 26 24 26 17.5 26 10.5 20 8 16 10Z" fill="#ff5e62" stroke="#000" stroke-width="2"/><path d="M16 10c1-4 3.5-6 6-6" fill="none" stroke="#754c2f" stroke-width="2" stroke-linecap="round"/><path d="M18 6c3-2 6 0 6 3-3 2-6 1-6-3Z" fill="#2ecc71" stroke="#000" stroke-width="1.5"/></svg></span>사과 피하기!</h1>
+                        <p class="tagline">하늘에서 쏟아지는 사과를 피해 오래 살아남아라!</p>
+                    </div>
+
+                    <!-- Newton Preview -->
+                    <div class="character-preview">
+                        <canvas id="preview-canvas" width="180" height="100"></canvas>
+                    </div>
+
+                    <!-- Controls Guide -->
+                    <div class="controls-card">
+                        <h3><span class="svg-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="5" y="10" width="22" height="13" rx="5" fill="#f4f7fb" stroke="#000" stroke-width="2"/><path d="M11 16h6M14 13v6" stroke="#2d3436" stroke-width="2" stroke-linecap="round"/><circle cx="21" cy="16" r="1.8" fill="#ff5e62"/><circle cx="24" cy="19" r="1.8" fill="#0984e3"/></svg></span>조작법</h3>
+                        <div class="keys-row">
+                            <div class="key-box">◀ ▶ / A D <span class="key-label">좌우 이동</span></div>
+                            <div class="key-box">Spacebar <span class="key-label">무적 회피 (짧은 돌진)</span></div>
+                            <div class="key-box">ESC <span class="key-label">일시정지</span></div>
+                        </div>
+                    </div>
+
+                    <!-- Powerup Legend -->
+                    <div class="powerup-legend">
+                        <h3>⚡ 파워업 & 위험 아이템</h3>
+                        <div class="powerup-row">
+                            <span class="powerup-chip bad"><span class="svg-icon apple-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M16 10c-4-2-10 .5-10 7.5C6 24 11.5 29 16 26.5 20.5 29 26 24 26 17.5 26 10.5 20 8 16 10Z" fill="#ff5e62" stroke="#000" stroke-width="2"/><path d="M16 10c1-4 3.5-6 6-6" fill="none" stroke="#754c2f" stroke-width="2" stroke-linecap="round"/><path d="M18 6c3-2 6 0 6 3-3 2-6 1-6-3Z" fill="#2ecc71" stroke="#000" stroke-width="1.5"/></svg></span>사과 = 데미지!</span>
+                            <span class="powerup-chip good"><span class="svg-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M8 13h16l-2 10H10L8 13Z" fill="#feca57" stroke="#000" stroke-width="2"/><path d="M7 13h18" stroke="#000" stroke-width="3" stroke-linecap="round"/><path d="M24 16c5 0 5 6 0 6" fill="none" stroke="#000" stroke-width="2"/></svg></span>냄비 헬멧 = 사과 1회 막기</span>
+                            <span class="powerup-chip good"><span class="svg-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M16 5c7 3 9 8 7 15-2 7-11 9-15 3-4-6 1-15 8-18Z" fill="#6f8f2f" stroke="#000" stroke-width="2"/><path d="M16 4c2-3 5-2 6-1" fill="none" stroke="#6f4a1e" stroke-width="2" stroke-linecap="round"/><g fill="#d7c65a" stroke="#26320f" stroke-width="1"><path d="M12 12l-2 3h4Z"/><path d="M17 10l-2 3h4Z"/><path d="M21 14l-2 3h4Z"/><path d="M13 18l-2 3h4Z"/><path d="M18 20l-2 3h4Z"/></g></svg></span>두리안 냄새 = 이동속도 증가</span>
+                            <span class="powerup-chip bad"><span class="svg-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M9 22c0-4 3-7 7-7s7 3 7 7H9Z" fill="#fff" stroke="#000" stroke-width="2"/><circle cx="12" cy="19" r="4" fill="#fff" stroke="#000" stroke-width="2"/><circle cx="18" cy="17" r="5" fill="#fff" stroke="#000" stroke-width="2"/><circle cx="17" cy="11" r="3" fill="#fff" stroke="#000" stroke-width="2"/></svg></span>새똥 = 조작 반전</span>
+                            <span class="powerup-chip bad"><span class="svg-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M7 20c8 5 15 1 18-9-4 6-10 8-17 5 1 2 0 3-1 4Z" fill="#feca57" stroke="#000" stroke-width="2" stroke-linejoin="round"/><path d="M23 10l3-2" stroke="#6f4a1e" stroke-width="2" stroke-linecap="round"/></svg></span>바나나 = 슬라이딩</span>
+                        </div>
+                    </div>
+
+                    <!-- Audio Toggle -->
+                    <div class="audio-toggle-container">
+                        <label>
+                            <input type="checkbox" id="sound-toggle" checked> 소리 켜기
+                        </label>
+                    </div>
+
+                    <div class="lobby-actions">
+                        <button id="start-btn" class="btn btn-start"><span class="svg-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M16 4c5 4 7 9 5 15l4 4-6-1-3 5-3-5-6 1 4-4C9 13 11 8 16 4Z" fill="#54a0ff" stroke="#000" stroke-width="2" stroke-linejoin="round"/><circle cx="16" cy="13" r="3" fill="#fff" stroke="#000" stroke-width="1.5"/><path d="M13 24l3 5 3-5" fill="#ff9f43" stroke="#000" stroke-width="2" stroke-linejoin="round"/></svg></span>게임 시작!</button>
+                        <button id="leaderboard-btn" class="btn btn-yellow"><span class="svg-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M11 5h10v5c0 5-2 8-5 9-3-1-5-4-5-9V5Z" fill="#ffbe0b" stroke="#000" stroke-width="2"/><path d="M11 8H6c0 5 2 8 6 8M21 8h5c0 5-2 8-6 8" fill="none" stroke="#000" stroke-width="2"/><path d="M16 19v5M11 26h10" stroke="#000" stroke-width="2" stroke-linecap="round"/></svg></span>기록실</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================
+                 TUTORIAL SCREEN
+                 ============================ -->
+            <div id="tutorial-screen" class="screen">
+                <div class="cartoon-panel tutorial-panel">
+                    <h2 style="font-size:1.5rem; margin-bottom:6px;">
+                        연습실 &amp; 아이템 도감
+                    </h2>
+                    <p class="tutorial-desc">아이템을 선택해 직접 맞아보세요. 방향키로 움직이고 Spacebar로 짧은 무적 회피를 쓸 수 있습니다.</p>
+
+                    <div class="tutorial-workspace">
+                        <!-- Left: Canvas -->
+                        <div class="tutorial-canvas-container">
+                            <canvas id="tutorial-canvas" width="460" height="310"></canvas>
+                            <div id="tutorial-hint" class="tutorial-hint-box">◀/▶ 또는 A/D 이동 · Spacebar 무적 회피</div>
+                        </div>
+
+                        <!-- Right: Item Buttons & Info -->
+                        <div class="tutorial-controls">
+                            <div class="item-select-grid">
+                                <button class="t-item-btn active" data-type="apple"><span class="svg-icon apple-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M16 10c-4-2-10 .5-10 7.5C6 24 11.5 29 16 26.5 20.5 29 26 24 26 17.5 26 10.5 20 8 16 10Z" fill="#ff5e62" stroke="#000" stroke-width="2"/><path d="M16 10c1-4 3.5-6 6-6" fill="none" stroke="#754c2f" stroke-width="2" stroke-linecap="round"/><path d="M18 6c3-2 6 0 6 3-3 2-6 1-6-3Z" fill="#2ecc71" stroke="#000" stroke-width="1.5"/></svg></span>사과</button>
+                                <button class="t-item-btn" data-type="gold_apple"><span class="svg-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M16 4l3 8 8 1-6 5 2 8-7-4-7 4 2-8-6-5 8-1 3-8Z" fill="#ffbe0b" stroke="#000" stroke-width="2"/></svg></span>황금 사과</button>
+                                <button class="t-item-btn" data-type="pot"><span class="svg-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M8 13h16l-2 10H10L8 13Z" fill="#feca57" stroke="#000" stroke-width="2"/><path d="M7 13h18" stroke="#000" stroke-width="3" stroke-linecap="round"/><path d="M24 16c5 0 5 6 0 6" fill="none" stroke="#000" stroke-width="2"/></svg></span>냄비 헬멧</button>
+                                <button class="t-item-btn" data-type="durian"><span class="svg-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M16 5c7 3 9 8 7 15-2 7-11 9-15 3-4-6 1-15 8-18Z" fill="#6f8f2f" stroke="#000" stroke-width="2"/><path d="M16 4c2-3 5-2 6-1" fill="none" stroke="#6f4a1e" stroke-width="2" stroke-linecap="round"/><g fill="#d7c65a" stroke="#26320f" stroke-width="1"><path d="M12 12l-2 3h4Z"/><path d="M17 10l-2 3h4Z"/><path d="M21 14l-2 3h4Z"/><path d="M13 18l-2 3h4Z"/><path d="M18 20l-2 3h4Z"/></g></svg></span>두리안 냄새</button>
+                                <button class="t-item-btn" data-type="bird_poop"><span class="svg-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M9 22c0-4 3-7 7-7s7 3 7 7H9Z" fill="#fff" stroke="#000" stroke-width="2"/><circle cx="12" cy="19" r="4" fill="#fff" stroke="#000" stroke-width="2"/><circle cx="18" cy="17" r="5" fill="#fff" stroke="#000" stroke-width="2"/><circle cx="17" cy="11" r="3" fill="#fff" stroke="#000" stroke-width="2"/></svg></span>새똥</button>
+                                <button class="t-item-btn" data-type="banana"><span class="svg-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M7 20c8 5 15 1 18-9-4 6-10 8-17 5 1 2 0 3-1 4Z" fill="#feca57" stroke="#000" stroke-width="2" stroke-linejoin="round"/><path d="M23 10l3-2" stroke="#6f4a1e" stroke-width="2" stroke-linecap="round"/></svg></span>바나나</button>
+                            </div>
+
+                            <div class="cartoon-panel item-info-panel">
+                                <h3 id="t-item-name" style="margin:0; font-size:1rem;">사과</h3>
+                                <p id="t-item-effect" style="margin:6px 0 0 0; font-size:0.82rem; line-height:1.45; color:#444; flex:1;"></p>
+                                <button id="t-spawn-btn" class="btn btn-sm btn-yellow" style="margin-top:10px; width:100%;">이 아이템 떨어뜨리기</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="margin-top:12px; text-align:center;">
+                        <button id="tutorial-back-btn" class="btn btn-yellow">메인 화면으로</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================
+                 LEADERBOARD SCREEN
+                 ============================ -->
+            <div id="leaderboard-screen" class="screen">
+                <div class="cartoon-panel leaderboard-panel">
+                    <h2><span class="svg-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M11 5h10v5c0 5-2 8-5 9-3-1-5-4-5-9V5Z" fill="#ffbe0b" stroke="#000" stroke-width="2"/><path d="M11 8H6c0 5 2 8 6 8M21 8h5c0 5-2 8-6 8" fill="none" stroke="#000" stroke-width="2"/><path d="M16 19v5M11 26h10" stroke="#000" stroke-width="2" stroke-linecap="round"/></svg></span>명예의 전당</h2>
+                    <div class="scoreboard-container">
+                        <table id="highscores-table">
+                            <thead>
+                                <tr>
+                                    <th>순위</th>
+                                    <th>연구원</th>
+                                    <th>생존 시간</th>
+                                    <th>등급</th>
+                                </tr>
+                            </thead>
+                            <tbody id="highscores-body">
+                                <!-- Loaded via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="leaderboard-actions">
+                        <button id="leaderboard-clear-btn" class="btn btn-red">기록 지우기</button>
+                        <button id="leaderboard-back-btn" class="btn btn-yellow">메인 화면으로</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================
+                 GAME ACTIVE UI
+                 ============================ -->
+            <div id="game-screen" class="screen">
+                <!-- HUD Bar -->
+                <div class="flash-hud">
+                    <!-- 생존 시간 -->
+                    <div class="hud-block text-green">
+                        <svg class="hud-icon-svg" viewBox="0 0 24 24" width="20" height="20">
+                            <circle cx="12" cy="12" r="10" fill="#1dd1a1" stroke="#000" stroke-width="2"/>
+                            <path d="M12 7 L12 12 L15 15" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+                        </svg>
+                        <span id="time-display">0.0s</span>
+                    </div>
+                    <!-- 점수 -->
+                    <div class="hud-block text-orange">
+                        <svg class="hud-icon-svg" viewBox="0 0 24 24" width="20" height="20">
+                            <path d="M12 2 L15 9 L22 9 L17 14 L19 21 L12 17 L5 21 L7 14 L2 9 L9 9 Z" fill="#ff9f43" stroke="#000" stroke-width="2" stroke-linejoin="round"/>
+                        </svg>
+                        <span id="score-display">0</span>
+                    </div>
+                    <!-- 레벨 -->
+                    <div class="hud-block text-red">
+                        <svg class="hud-icon-svg" viewBox="0 0 24 24" width="20" height="20">
+                            <path d="M12 2 L12 22 M7 17 L12 22 L17 17" fill="none" stroke="#e74c3c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        Lv.<span id="level-display">1</span>
+                    </div>
+                    <!-- 위험도 게이지 -->
+                    <div class="hud-block gauge-block" id="danger-gauge-block">
+                        <svg class="hud-icon-svg" viewBox="0 0 24 24" width="20" height="20">
+                            <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" fill="#ff6b6b" stroke="#000" stroke-width="2"/>
+                            <path d="M12 9 L12 13 M12 17 L12 17" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+                        </svg>
+                        위험도:
+                        <div class="flash-gauge-track">
+                            <div id="danger-bar" class="flash-gauge-fill danger-bar-fill"></div>
+                        </div>
+                    </div>
+                    <!-- 체력 -->
+                    <div class="hud-block hearts-block">
+                        <svg class="hud-icon-svg" viewBox="0 0 24 24" width="20" height="20">
+                            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" fill="#ff6b6b" stroke="#000" stroke-width="2"/>
+                        </svg>
+                        <span id="hearts-container"></span>
+                    </div>
+                    <!-- 대시 쿨다운 -->
+                    <div class="hud-block text-blue" id="dash-hud-block">
+                        <svg class="hud-icon-svg" viewBox="0 0 24 24" width="18" height="18">
+                            <path d="M13 2 L3 14 H12 L11 22 L21 10 H12 Z" fill="#0984e3" stroke="#000" stroke-width="1.8"/>
+                        </svg>
+                        EVADE:
+                        <div class="flash-gauge-track" style="width:40px; height:10px; margin-left:5px;">
+                            <div id="dash-cooldown-bar" style="width:100%; height:100%; background:#0984e3;"></div>
+                        </div>
+                    </div>
+                    <!-- 기절 알림 -->
+                    <div id="stun-indicator" class="hud-alert-badge hidden">기절!!</div>
+                    <!-- 일시정지 버튼 -->
+                    <button id="pause-btn" class="btn btn-sm btn-yellow">⏸ 정지</button>
+                </div>
+
+                <!-- Game Canvas -->
+                <div class="game-canvas-container">
+                    <canvas id="game-canvas" width="800" height="520"></canvas>
+                    <!-- Shield / Fever Overlay -->
+                    <div id="fever-overlay" class="fever-overlay-effect hidden">
+                        <div class="fever-text">무적 쉴드!!</div>
+                    </div>
+                </div>
+
+                <!-- Mobile Controls -->
+                <div class="mobile-controls-container">
+                    <button id="mobile-left" class="mobile-btn">◀ Left</button>
+                    <button id="mobile-dash" class="mobile-btn-dash">
+                        <svg viewBox="0 0 24 24" width="16" height="16" style="display:inline-block; vertical-align:middle; margin-right:2px;">
+                            <path d="M13 2 L3 14 H12 L11 22 L21 10 H12 Z" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
+                        </svg>
+                        EVADE
+                    </button>
+                    <button id="mobile-right" class="mobile-btn">Right ▶</button>
+                </div>
+            </div>
+
+            <!-- ============================
+                 PAUSE SCREEN
+                 ============================ -->
+            <div id="pause-screen" class="screen">
+                <div class="cartoon-panel dialog-panel">
+                    <h2>⏸ 잠시 쉬는 중!</h2>
+                    <p>뉴턴이 사과나무 아래에서 생각에 잠겼습니다.</p>
+                    <div class="dialog-actions">
+                        <button id="resume-btn" class="btn btn-start">계속하기</button>
+                        <button id="quit-btn" class="btn btn-red">그만하기</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================
+                 GAME OVER SCREEN
+                 ============================ -->
+            <div id="gameover-screen" class="screen">
+                <div class="cartoon-panel dialog-panel">
+                    <h2 class="gameover-title">실험 종료!</h2>
+
+                    <div class="gameover-stats">
+                        <p>⏱ 생존 시간: <strong id="final-time">0.0초</strong></p>
+                        <p>⭐ 최종 점수: <strong id="final-score">0점</strong></p>
+                        <p>최고 레벨: <strong id="final-level">Lv.1</strong></p>
+                        <p>학위 등급: <strong id="final-rank" class="rank-badge">견습 학자</strong></p>
+                    </div>
+
+                    <!-- Highscore name input -->
+                    <div id="highscore-input-section" class="highscore-register hidden">
+                        <p class="congrats-text">신기록 달성! 이름을 남겨주세요.</p>
+                        <div class="input-row">
+                            <input type="text" id="player-name" placeholder="이름 입력 (최대 8자)" maxlength="8">
+                            <button id="submit-score-btn" class="btn btn-start btn-sm">등록</button>
+                        </div>
+                    </div>
+
+                    <div class="dialog-actions">
+                        <button id="retry-btn" class="btn btn-start">다시 도전!</button>
+                        <button id="gameover-home-btn" class="btn btn-yellow">처음으로</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="flash-footer">
+            <span>제작: UNREVR © 2026</span>
+            <span class="flash-controls-hint">사과를 피해라! | [방향키] 이동 | [Space] 무적 회피 | [ESC] 정지</span>
+        </div>
+    </div>
+
+    <!-- Main Game Code -->
+    <script src="game.js"></script>
+</body>
+</html>
